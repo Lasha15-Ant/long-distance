@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Long Distance 💌</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💌</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="blobs" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <main id="app">
+    <p class="loading">Even laden… 💗</p>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ===== Templates ===== -->
+
+  <template id="tpl-setup">
+    <section class="card narrow">
+      <h1>Bijna klaar! 🛠️</h1>
+      <p>Vul je Supabase-gegevens in <code>config.js</code> in en zorg dat je <code>supabase/schema.sql</code> hebt uitgevoerd in de SQL Editor van Supabase.</p>
+    </section>
+  </template>
+
+  <template id="tpl-auth">
+    <section class="card narrow">
+      <div class="logo">💌</div>
+      <h1>Long Distance</h1>
+      <p class="sub">Dichtbij, ook als je ver weg bent.</p>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-mode="login" type="button">Inloggen</button>
+        <button class="tab" data-mode="signup" type="button">Account maken</button>
+      </div>
+
+      <form id="auth-form">
+        <label>E-mail
+          <input type="email" name="email" required autocomplete="email">
+        </label>
+        <label>Wachtwoord
+          <input type="password" name="password" required minlength="6" autocomplete="current-password">
+        </label>
+        <button class="btn primary" type="submit">Inloggen</button>
+        <p class="msg" id="auth-msg"></p>
+      </form>
+    </section>
+  </template>
+
+  <template id="tpl-onboard">
+    <section class="card narrow">
+      <div class="logo">🫶</div>
+      <h1>Welkom!</h1>
+      <p class="sub">Maak jullie gedeelde ruimte aan, of sluit je aan met de code van je partner.</p>
+
+      <form id="onboard-form">
+        <label>Hoe heet je?
+          <input name="name" required maxlength="40" placeholder="bv. Lasha">
+        </label>
+        <label>Jouw tijdzone
+          <input name="tz" required>
+        </label>
+
+        <button class="btn primary" type="submit" name="action" value="create">✨ Nieuwe ruimte maken</button>
+
+        <div class="divider"><span>of</span></div>
+
+        <label>Code van je partner
+          <input name="code" maxlength="6" placeholder="bv. A1B2C3" style="text-transform:uppercase">
+        </label>
+        <button class="btn" type="submit" name="action" value="join">💞 Aansluiten</button>
+        <p class="msg" id="onboard-msg"></p>
+      </form>
+      <button class="link" id="logout-btn" type="button">Uitloggen</button>
+    </section>
+  </template>
+
+  <template id="tpl-dashboard">
+    <header class="top">
+      <h1><span class="heart">💗</span> <span id="couple-name"></span></h1>
+      <button class="link" id="logout-btn" type="button">Uitloggen</button>
+    </header>
+
+    <section class="card invite" id="invite" hidden>
+      <p>Nodig je partner uit! Laat hen een account maken en deze code invullen:</p>
+      <div class="code" id="invite-code"></div>
+      <button class="btn small" id="copy-code" type="button">Kopieer code</button>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <h2>⏰ Hoe laat is het?</h2>
+        <div class="clocks" id="clocks"></div>
+      </section>
+
+      <section class="card">
+        <h2>✈️ Tot we elkaar zien</h2>
+        <div class="countdown" id="countdown">Nog geen datum gekozen</div>
+        <form id="meeting-form" class="inline">
+          <input type="datetime-local" name="when" required>
+          <button class="btn small" type="submit">Opslaan</button>
+        </form>
+      </section>
+    </div>
+
+    <section class="card think">
+      <button class="btn big" id="ping-btn" type="button">Ik denk aan je 💗</button>
+      <p class="sub" id="last-ping"></p>
+    </section>
+
+    <section class="card">
+      <h2>💌 Briefjes</h2>
+      <form id="note-form">
+        <textarea name="content" rows="3" maxlength="2000" required placeholder="Schrijf iets liefs…"></textarea>
+        <button class="btn primary" type="submit">Versturen</button>
+      </form>
+      <ul class="notes" id="notes"></ul>
+    </section>
+  </template>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
