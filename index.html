@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -14,7 +14,7 @@
   <div class="blobs" aria-hidden="true"><span></span><span></span><span></span></div>
 
   <main id="app">
-    <p class="loading">Even laden… 💗</p>
+    <p class="loading">Loading… 💗</p>
   </main>
 
   <div id="toast" role="status" aria-live="polite"></div>
@@ -23,8 +23,8 @@
 
   <template id="tpl-setup">
     <section class="card narrow">
-      <h1>Bijna klaar! 🛠️</h1>
-      <p>Vul je Supabase-gegevens in <code>config.js</code> in en zorg dat je <code>supabase/schema.sql</code> hebt uitgevoerd in de SQL Editor van Supabase.</p>
+      <h1>Almost there! 🛠️</h1>
+      <p>Fill in your Supabase details in <code>config.js</code> and make sure you ran <code>supabase/schema.sql</code> in the Supabase SQL Editor.</p>
     </section>
   </template>
 
@@ -32,21 +32,21 @@
     <section class="card narrow">
       <div class="logo">💌</div>
       <h1>Long Distance</h1>
-      <p class="sub">Dichtbij, ook als je ver weg bent.</p>
+      <p class="sub">Close, even when you're far apart.</p>
 
       <div class="tabs" role="tablist">
-        <button class="tab active" data-mode="login" type="button">Inloggen</button>
-        <button class="tab" data-mode="signup" type="button">Account maken</button>
+        <button class="tab active" data-mode="login" type="button">Log in</button>
+        <button class="tab" data-mode="signup" type="button">Sign up</button>
       </div>
 
       <form id="auth-form">
-        <label>E-mail
+        <label>Email
           <input type="email" name="email" required autocomplete="email">
         </label>
-        <label>Wachtwoord
+        <label>Password
           <input type="password" name="password" required minlength="6" autocomplete="current-password">
         </label>
-        <button class="btn primary" type="submit">Inloggen</button>
+        <button class="btn primary" type="submit">Log in</button>
         <p class="msg" id="auth-msg"></p>
       </form>
     </section>
@@ -55,69 +55,69 @@
   <template id="tpl-onboard">
     <section class="card narrow">
       <div class="logo">🫶</div>
-      <h1>Welkom!</h1>
-      <p class="sub">Maak jullie gedeelde ruimte aan, of sluit je aan met de code van je partner.</p>
+      <h1>Welcome!</h1>
+      <p class="sub">Create your shared space, or join with your partner's code.</p>
 
       <form id="onboard-form">
-        <label>Hoe heet je?
-          <input name="name" required maxlength="40" placeholder="bv. Lasha">
+        <label>What's your name?
+          <input name="name" required maxlength="40" placeholder="e.g. Lasha">
         </label>
-        <label>Jouw tijdzone
+        <label>Your time zone
           <input name="tz" required>
         </label>
 
-        <button class="btn primary" type="submit" name="action" value="create">✨ Nieuwe ruimte maken</button>
+        <button class="btn primary" type="submit" name="action" value="create">✨ Create a new space</button>
 
-        <div class="divider"><span>of</span></div>
+        <div class="divider"><span>or</span></div>
 
-        <label>Code van je partner
-          <input name="code" maxlength="6" placeholder="bv. A1B2C3" style="text-transform:uppercase">
+        <label>Your partner's code
+          <input name="code" maxlength="6" placeholder="e.g. A1B2C3" style="text-transform:uppercase">
         </label>
-        <button class="btn" type="submit" name="action" value="join">💞 Aansluiten</button>
+        <button class="btn" type="submit" name="action" value="join">💞 Join</button>
         <p class="msg" id="onboard-msg"></p>
       </form>
-      <button class="link" id="logout-btn" type="button">Uitloggen</button>
+      <button class="link" id="logout-btn" type="button">Log out</button>
     </section>
   </template>
 
   <template id="tpl-dashboard">
     <header class="top">
       <h1><span class="heart">💗</span> <span id="couple-name"></span></h1>
-      <button class="link" id="logout-btn" type="button">Uitloggen</button>
+      <button class="link" id="logout-btn" type="button">Log out</button>
     </header>
 
     <section class="card invite" id="invite" hidden>
-      <p>Nodig je partner uit! Laat hen een account maken en deze code invullen:</p>
+      <p>Invite your partner! Ask them to sign up and enter this code:</p>
       <div class="code" id="invite-code"></div>
-      <button class="btn small" id="copy-code" type="button">Kopieer code</button>
+      <button class="btn small" id="copy-code" type="button">Copy code</button>
     </section>
 
     <div class="grid">
       <section class="card">
-        <h2>⏰ Hoe laat is het?</h2>
+        <h2>⏰ What time is it?</h2>
         <div class="clocks" id="clocks"></div>
       </section>
 
       <section class="card">
-        <h2>✈️ Tot we elkaar zien</h2>
-        <div class="countdown" id="countdown">Nog geen datum gekozen</div>
+        <h2>✈️ Until we meet again</h2>
+        <div class="countdown" id="countdown">No date set yet</div>
         <form id="meeting-form" class="inline">
           <input type="datetime-local" name="when" required>
-          <button class="btn small" type="submit">Opslaan</button>
+          <button class="btn small" type="submit">Save</button>
         </form>
       </section>
     </div>
 
     <section class="card think">
-      <button class="btn big" id="ping-btn" type="button">Ik denk aan je 💗</button>
+      <button class="btn big" id="ping-btn" type="button">Thinking of you 💗</button>
       <p class="sub" id="last-ping"></p>
     </section>
 
     <section class="card">
-      <h2>💌 Briefjes</h2>
+      <h2>💌 Notes</h2>
       <form id="note-form">
-        <textarea name="content" rows="3" maxlength="2000" required placeholder="Schrijf iets liefs…"></textarea>
-        <button class="btn primary" type="submit">Versturen</button>
+        <textarea name="content" rows="3" maxlength="2000" required placeholder="Write something sweet…"></textarea>
+        <button class="btn primary" type="submit">Send</button>
       </form>
       <ul class="notes" id="notes"></ul>
     </section>

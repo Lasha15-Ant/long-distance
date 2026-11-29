@@ -8,7 +8,7 @@
 -- Een "koppel": de gedeelde ruimte van jullie twee
 create table if not exists public.couples (
   id           uuid primary key default gen_random_uuid(),
-  name         text not null default 'Wij twee' check (char_length(name) between 1 and 60),
+  name         text not null default 'The two of us' check (char_length(name) between 1 and 60),
   invite_code  text not null unique default upper(substr(md5(random()::text), 1, 6)),
   next_meeting timestamptz,
   created_at   timestamptz not null default now()
@@ -124,10 +124,10 @@ declare
   c public.couples;
 begin
   if auth.uid() is null then
-    raise exception 'Niet ingelogd';
+    raise exception 'Not logged in';
   end if;
   if exists (select 1 from public.members where user_id = auth.uid()) then
-    raise exception 'Je hoort al bij een koppel';
+    raise exception 'You are already part of a space';
   end if;
 
   insert into public.couples default values returning * into c;
@@ -146,18 +146,18 @@ declare
   c public.couples;
 begin
   if auth.uid() is null then
-    raise exception 'Niet ingelogd';
+    raise exception 'Not logged in';
   end if;
   if exists (select 1 from public.members where user_id = auth.uid()) then
-    raise exception 'Je hoort al bij een koppel';
+    raise exception 'You are already part of a space';
   end if;
 
   select * into c from public.couples where invite_code = upper(trim(p_code)) for update;
   if not found then
-    raise exception 'Deze code bestaat niet';
+    raise exception 'This code does not exist';
   end if;
   if (select count(*) from public.members where couple_id = c.id) >= 2 then
-    raise exception 'Dit koppel is al compleet';
+    raise exception 'This space is already full';
   end if;
 
   insert into public.members (couple_id, user_id, display_name, timezone)

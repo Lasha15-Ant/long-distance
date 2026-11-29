@@ -58,26 +58,31 @@ function validTz(tz) {
 }
 
 function timeIn(tz) {
-  return new Intl.DateTimeFormat('nl-BE', { timeZone: tz, hour: '2-digit', minute: '2-digit' }).format(new Date());
+  return new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit' }).format(new Date());
 }
 
-const rtf = new Intl.RelativeTimeFormat('nl', { numeric: 'auto' });
+const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
 function ago(date) {
   const s = (new Date(date) - Date.now()) / 1000;
   const units = [['year', 31536000], ['month', 2592000], ['day', 86400], ['hour', 3600], ['minute', 60]];
   for (const [u, sec] of units) if (Math.abs(s) >= sec) return rtf.format(Math.round(s / sec), u);
-  return 'zonet';
+  return 'just now';
 }
 
 function nameOf(userId) {
-  return state.members.find(m => m.user_id === userId)?.display_name ?? 'Iemand';
+  return state.members.find(m => m.user_id === userId)?.display_name ?? 'Someone';
 }
 
 function friendlyError(err) {
   const m = err?.message || String(err);
-  if (m.includes('Invalid login credentials')) return 'E-mail of wachtwoord klopt niet.';
-  if (m.includes('Email not confirmed')) return 'Bevestig eerst je e-mailadres via de link in je mailbox.';
-  if (m.includes('User already registered')) return 'Er bestaat al een account met dit e-mailadres.';
+  if (m.includes('Invalid login credentials')) return 'Wrong email or password.';
+  if (m.includes('Email not confirmed')) return 'Please confirm your email first using the link in your inbox.';
+  if (m.includes('User already registered')) return 'An account with this email already exists.';
+  // Database messages (also older Dutch versions of the schema)
+  if (m.includes('Niet ingelogd') || m.includes('Not logged in')) return 'You are not logged in.';
+  if (m.includes('Je hoort al bij een koppel') || m.includes('already part of')) return 'You are already part of a space.';
+  if (m.includes('Deze code bestaat niet') || m.includes('code does not exist')) return 'This code does not exist.';
+  if (m.includes('Dit koppel is al compleet') || m.includes('already full')) return 'This space is already full.';
   return m;
 }
 
@@ -93,7 +98,7 @@ function renderAuth() {
   app.querySelectorAll('.tab').forEach(tab => tab.onclick = () => {
     mode = tab.dataset.mode;
     app.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === tab));
-    submit.textContent = mode === 'login' ? 'Inloggen' : 'Account maken';
+    submit.textContent = mode === 'login' ? 'Log in' : 'Sign up';
     form.password.autocomplete = mode === 'login' ? 'current-password' : 'new-password';
     msg.textContent = '';
   });
@@ -116,7 +121,7 @@ function renderAuth() {
         if (error) throw error;
         if (!data.session) {
           msg.className = 'msg ok';
-          msg.textContent = '📬 Check je mailbox en klik op de bevestigingslink.';
+          msg.textContent = '📬 Check your inbox and click the confirmation link.';
         }
       }
     } catch (err) {
@@ -141,8 +146,8 @@ function renderOnboard() {
     const code = form.code.value.trim();
     msg.textContent = '';
 
-    if (!validTz(tz)) { msg.textContent = 'Onbekende tijdzone, bv. Europe/Brussels of America/New_York.'; return; }
-    if (action === 'join' && code.length !== 6) { msg.textContent = 'Vul de 6-tekens-code van je partner in.'; return; }
+    if (!validTz(tz)) { msg.textContent = 'Unknown time zone, e.g. Europe/Brussels or America/New_York.'; return; }
+    if (action === 'join' && code.length !== 6) { msg.textContent = 'Enter your partner\'s 6-character code.'; return; }
 
     form.querySelectorAll('button').forEach(b => b.disabled = true);
     const { error } = action === 'create'
@@ -183,7 +188,7 @@ function paintDashboard() {
 
   $('#couple-name').textContent = partner
     ? `${nameOf(user.id)} & ${partner.display_name}`
-    : couple.name;
+    : `${nameOf(user.id)} & …`;
 
   const invite = $('#invite');
   invite.hidden = members.length >= 2;
@@ -194,10 +199,10 @@ function paintDashboard() {
   paintNotes();
 
   $('#last-ping').textContent = !partner
-    ? 'Zodra je partner er is, kan die zien dat je aan hen denkt.'
+    ? 'Once your partner joins, they\'ll see when you\'re thinking of them.'
     : state.lastPing
-      ? `${partner.display_name} dacht ${ago(state.lastPing.created_at)} aan je 💭`
-      : `Nog geen gedachtes van ${partner.display_name} ontvangen.`;
+      ? `${partner.display_name} thought of you ${ago(state.lastPing.created_at)} 💭`
+      : `No thoughts from ${partner.display_name} yet.`;
 
   const input = $('#meeting-form').when;
   if (couple.next_meeting && document.activeElement !== input) {
@@ -215,7 +220,7 @@ function paintClocks() {
     const who = document.createElement('div');
     const name = document.createElement('span');
     name.className = 'who';
-    name.textContent = m.user_id === state.user.id ? `${m.display_name} (jij)` : m.display_name;
+    name.textContent = m.user_id === state.user.id ? `${m.display_name} (you)` : m.display_name;
     const tz = document.createElement('span');
     tz.className = 'tz';
     tz.textContent = m.timezone.replace(/_/g, ' ');
@@ -232,15 +237,15 @@ function paintCountdown() {
   const el = $('#countdown');
   if (!el) return;
   const when = state.couple.next_meeting;
-  if (!when) { el.textContent = 'Nog geen datum gekozen'; return; }
+  if (!when) { el.textContent = 'No date set yet'; return; }
   const diff = new Date(when) - Date.now();
-  if (diff <= 0) { el.innerHTML = 'Jullie zijn samen! 🥰'; return; }
+  if (diff <= 0) { el.innerHTML = 'You\'re together! 🥰'; return; }
   const d = Math.floor(diff / 86400000);
   const h = Math.floor(diff / 3600000) % 24;
   const m = Math.floor(diff / 60000) % 60;
   const s = Math.floor(diff / 1000) % 60;
-  const dateText = new Date(when).toLocaleString('nl-BE', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-  el.innerHTML = `${d}d ${h}u ${m}m ${s}s<small></small>`;
+  const dateText = new Date(when).toLocaleString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  el.innerHTML = `${d}d ${h}h ${m}m ${s}s<small></small>`;
   el.querySelector('small').textContent = dateText;
 }
 
@@ -250,7 +255,7 @@ function paintNotes() {
   if (!state.notes.length) {
     const li = document.createElement('li');
     li.className = 'sub';
-    li.textContent = 'Nog geen briefjes. Schrijf het eerste! ✍️';
+    li.textContent = 'No notes yet. Write the first one! ✍️';
     list.replaceChildren(li);
     return;
   }
@@ -267,10 +272,10 @@ function paintNotes() {
     if (mine) {
       const del = document.createElement('button');
       del.className = 'del';
-      del.title = 'Verwijderen';
+      del.title = 'Delete';
       del.textContent = '✕';
       del.onclick = async () => {
-        if (!confirm('Dit briefje verwijderen?')) return;
+        if (!confirm('Delete this note?')) return;
         const { error } = await supabase.from('notes').delete().eq('id', n.id);
         if (error) return toast(friendlyError(error));
         state.notes = state.notes.filter(x => x.id !== n.id);
@@ -292,8 +297,8 @@ async function renderDashboard() {
   timers.push(setInterval(() => { paintNotes(); }, 60000));
 
   $('#copy-code').onclick = async () => {
-    try { await navigator.clipboard.writeText(state.couple.invite_code); toast('Code gekopieerd 📋'); }
-    catch { toast(`De code is ${state.couple.invite_code}`); }
+    try { await navigator.clipboard.writeText(state.couple.invite_code); toast('Code copied 📋'); }
+    catch { toast(`The code is ${state.couple.invite_code}`); }
   };
 
   $('#meeting-form').onsubmit = async (e) => {
@@ -305,7 +310,7 @@ async function renderDashboard() {
     if (error) return toast(friendlyError(error));
     state.couple.next_meeting = next_meeting;
     paintCountdown();
-    toast('Datum opgeslagen ✈️');
+    toast('Date saved ✈️');
   };
 
   $('#ping-btn').onclick = async (e) => {
@@ -316,7 +321,7 @@ async function renderDashboard() {
     if (error) return toast(friendlyError(error));
     btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop');
     floatHearts(btn);
-    toast('Verstuurd! 💗');
+    toast('Sent! 💗');
   };
 
   $('#note-form').onsubmit = async (e) => {
@@ -342,7 +347,7 @@ async function renderDashboard() {
       if (state.notes.some(x => x.id === n.id)) return;
       state.notes.unshift(n);
       paintNotes();
-      if (n.author_id !== state.user.id) toast(`Nieuw briefje van ${nameOf(n.author_id)} 💌`);
+      if (n.author_id !== state.user.id) toast(`New note from ${nameOf(n.author_id)} 💌`);
     })
     .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'notes' }, ({ old }) => {
       state.notes = state.notes.filter(x => x.id !== old.id);
@@ -352,7 +357,7 @@ async function renderDashboard() {
       if (p.sender_id === state.user.id) return;
       state.lastPing = p;
       paintDashboard();
-      toast(`${nameOf(p.sender_id)} denkt aan je! 💗`);
+      toast(`${nameOf(p.sender_id)} is thinking of you! 💗`);
       floatHearts($('#ping-btn'), 10);
     })
     .subscribe();
@@ -377,7 +382,7 @@ async function route() {
     const { data, error } = await supabase.from('members').select('couple_id').eq('user_id', state.user.id).maybeSingle();
     if (error) {
       cleanup();
-      app.innerHTML = '<section class="card narrow"><h1>Oeps 😕</h1><p class="msg"></p><p class="sub">Is <code>supabase/schema.sql</code> uitgevoerd?</p></section>';
+      app.innerHTML = '<section class="card narrow"><h1>Oops 😕</h1><p class="msg"></p><p class="sub">Did you run <code>supabase/schema.sql</code>?</p></section>';
       app.querySelector('.msg').textContent = friendlyError(error);
       return;
     }
