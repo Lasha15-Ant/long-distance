@@ -173,6 +173,42 @@ grant  execute on function public.create_couple(text, text)       to authenticat
 grant  execute on function public.join_couple(text, text, text)   to authenticated;
 grant  execute on function public.my_couple_id()                   to authenticated;
 
+-- ---------- "This or That" game ----------
+
+-- Answers per person, per theme, per question (0 = swiped left, 1 = swiped right)
+create table if not exists public.quiz_answers (
+  couple_id  uuid not null references public.couples(id) on delete cascade,
+  user_id    uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  theme      text not null check (char_length(theme) between 1 and 40),
+  question   smallint not null check (question between 0 and 99),
+  answer     smallint not null check (answer in (0, 1)),
+  created_at timestamptz not null default now(),
+  primary key (couple_id, user_id, theme, question)
+);
+
+alter table public.quiz_answers enable row level security;
+
+drop policy if exists "quiz_select_own_couple" on public.quiz_answers;
+create policy "quiz_select_own_couple" on public.quiz_answers
+  for select to authenticated using (couple_id = public.my_couple_id());
+
+drop policy if exists "quiz_insert_self" on public.quiz_answers;
+create policy "quiz_insert_self" on public.quiz_answers
+  for insert to authenticated
+  with check (couple_id = public.my_couple_id() and user_id = auth.uid());
+
+drop policy if exists "quiz_update_self" on public.quiz_answers;
+create policy "quiz_update_self" on public.quiz_answers
+  for update to authenticated
+  using (user_id = auth.uid())
+  with check (couple_id = public.my_couple_id() and user_id = auth.uid());
+
+drop policy if exists "quiz_delete_self" on public.quiz_answers;
+create policy "quiz_delete_self" on public.quiz_answers
+  for delete to authenticated using (user_id = auth.uid());
+
+revoke all on public.quiz_answers from anon;
+
 -- ---------- Realtime (live updates voor berichtjes en "ik denk aan je") ----------
 
 do $$
@@ -183,6 +219,10 @@ begin
   end;
   begin
     alter publication supabase_realtime add table public.pings;
+  exception when duplicate_object then null;
+  end;
+  begin
+    alter publication supabase_realtime add table public.quiz_answers;
   exception when duplicate_object then null;
   end;
 end $$;

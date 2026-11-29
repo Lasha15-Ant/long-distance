@@ -13,6 +13,7 @@ A small, warm website for long-distance couples. Only the two of you have access
 - ✈️ **Countdown** until you see each other again
 - 💗 **"Thinking of you" button**: your partner gets a live notification
 - 💌 **Notes**: short messages, updated live
+- 🎴 **This or That** (Questions tab): pick a theme, swipe left or right through 10 questions, and see how many of your answers match your partner's
 
 ## Tech
 | Part | Used |
@@ -27,6 +28,8 @@ index.html            the page
 style.css             the design
 app.js                the logic
 config.js             Supabase project URL + public anon key
+questions.js          the question themes (easy to add your own!)
+quiz.js               the This or That game
 supabase/schema.sql   tables, security rules and functions
 ```
 

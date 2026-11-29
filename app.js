@@ -1,5 +1,6 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
+import { createQuiz } from './quiz.js';
 
 const app = document.getElementById('app');
 const isConfigured = !SUPABASE_URL.includes('JOUW-PROJECT') && !SUPABASE_ANON_KEY.includes('JOUW-');
@@ -9,6 +10,8 @@ let state = { user: null, couple: null, members: [], notes: [] };
 let timers = [];
 let channel = null;
 let currentView = null;
+let quiz = null;
+let activeTab = 'home';
 
 // ---------- Hulpjes ----------
 
@@ -294,6 +297,21 @@ async function renderDashboard() {
   paintDashboard();
 
   timers.push(setInterval(() => { paintClocks(); paintCountdown(); }, 1000));
+
+  // Tabs
+  quiz = createQuiz({ supabase, getState: () => state, toast, root: $('#quiz') });
+  const setTab = (tab) => {
+    activeTab = tab;
+    app.querySelectorAll('.tabbtn').forEach(b => {
+      const on = b.dataset.tab === tab;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on);
+    });
+    app.querySelectorAll('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== tab);
+    if (tab === 'quiz') quiz.open();
+  };
+  app.querySelectorAll('.tabbtn').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+  setTab(activeTab);
   timers.push(setInterval(() => { paintNotes(); }, 60000));
 
   $('#copy-code').onclick = async () => {
@@ -360,6 +378,10 @@ async function renderDashboard() {
       toast(`${nameOf(p.sender_id)} is thinking of you! 💗`);
       floatHearts($('#ping-btn'), 10);
     })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'quiz_answers', filter: coupleFilter }, ({ eventType, new: row }) => {
+      if (eventType === 'DELETE') return quiz?.onPartnerDelete();
+      if (row.user_id !== state.user.id) quiz?.onPartnerAnswer(row);
+    })
     .subscribe();
 }
 
@@ -368,6 +390,7 @@ document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState === 'visible' && currentView === 'tpl-dashboard') {
     await loadDashboardData();
     paintDashboard();
+    if (activeTab === 'quiz') quiz?.refresh();
   }
 });
 
